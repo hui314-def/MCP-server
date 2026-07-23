@@ -1,5 +1,6 @@
-from fastmcp.tools import tool
+from fastmcp import FastMCP
 
+mcp = FastMCP("mcp-system-info")
 
 def _get_cpu_info() -> dict:
     """获取 CPU 详细信息"""
@@ -259,7 +260,7 @@ def _get_user_info() -> dict:
     }
 
 
-@tool
+@mcp.tool
 def get_system_info(info: list = None) -> dict:
     """获取系统信息，包括操作系统版本、CPU型号、核心数、利用率和温度、
     内存大小和容量、GPU型号、利用率、显存容量和温度、不同磁盘容量和利用率、
@@ -326,3 +327,5 @@ def get_system_info(info: list = None) -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
 
+if __name__ == "__main__":
+    mcp.run()

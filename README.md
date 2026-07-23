@@ -1,20 +1,19 @@
 # MCP 工具集服务器
 
-基于 [FastMCP](https://github.com/jlowin/fastmcp) 构建的 MCP (Model Context Protocol) 工具集合服务器，为 LLM 提供 **Python 代码执行**、**文件管理**、**系统信息监控** 和 **Tavily 网络搜索** 四类工具能力。
+基于 [FastMCP](https://github.com/jlowin/fastmcp) 构建的 MCP (Model Context Protocol) 工具集合服务器，为 LLM 提供 **Python 代码执行**、**文件管理**、**系统信息监控**、**Tavily 网络搜索** 和 **键鼠自动化操作** 五类工具能力。
 
 ## 📁 项目结构
 
 ```text
 .
-├── MCP服务器搭建.py              # 👈 主入口，启动 FastMCP 服务器
-├── mcp测试的.py                  # 独立测试服务器（Tavily 搜索专用）
 ├── mcp集合/
 │   ├── python代码运行工具.py     # Python 代码执行 & Conda 环境管理
 │   ├── 文件管理.py               # 文件 CRUD 操作
 │   ├── 系统信息.py               # 系统硬件/网络信息查询
 │   ├── tavily调用api.py          # Tavily 搜索/提取/爬取 API 封装
+│   ├── 键鼠自动化操作.py          # 独立 MCP 服务器 — 桌面键鼠 GUI 自动化（PyAutoGUI）
 │   └── .env                      # 环境变量配置（TAVILY_API_KEY）
-├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
@@ -49,14 +48,14 @@ python "MCP服务器搭建.py"
 
 ### 4. 配置到 Claude Code
 
-在 Claude Code 中添加 MCP 服务器：
+在 Claude Code 中添加 MCP 服务器（示例，实际情况按需修改）：
 
 ```json
 {
   "mcpServers": {
     "tools": {
       "command": "python",
-      "args": ["d:/code2/MCP服务器搭建.py"]
+      "args": ["./your/path/to/the/MCP-server.py"]
     }
   }
 }
@@ -142,16 +141,75 @@ get_system_info(info="gpu")
 - 自然语言指令导航
 - 外部链接控制
 
+### 五、键鼠自动化操作工具
+
+> 🖥️ 独立 MCP 服务器（`mcp-ui-automation`），基于 [PyAutoGUI](https://github.com/asweigart/pyautogui) 实现桌面 GUI 自动化。
+
+| 工具名 | 功能 | 说明 |
+| --- | --- | --- |
+| `auto_keyboard_input` | 键盘输入 | 传入按键列表，支持普通按键和组合键（如 `['ctrl+c', 'enter']`） |
+| `auto_key_press` | 单键按压 | 按下指定按键，支持连续多次按压 |
+| `auto_hotkey` | 组合键 | 多键同时按下，如 `['win', 'shift', 's']` |
+| `auto_text_type` | 文本输入 | 逐字符模拟键盘输入一段文本 |
+| `auto_mouse_click` | 鼠标点击 | 支持指定坐标/当前位置、左/右/中键、连击 |
+| `auto_mouse_move` | 鼠标移动 | 移动鼠标到指定坐标，支持过渡动画时长 |
+| `auto_mouse_scroll` | 滚轮滚动 | 正数向上滚、负数向下滚，支持指定位置 |
+| `auto_mouse_drag` | 鼠标拖拽 | 从起点拖到终点，支持自定义按住键和耗时 |
+| `auto_mouse_position` | 获取鼠标位置 | 返回当前鼠标的 (x, y) 坐标 |
+| `auto_screenshot` | 屏幕截图 | 全屏或区域截图，保存为 PNG |
+| `auto_get_screen_size` | 获取屏幕分辨率 | 返回屏幕宽高（像素） |
+| `auto_wait` | 延时等待 | 在操作之间插入等待时间 |
+
+**安全特性**：
+
+- `FAILSAFE = True`：将鼠标快速移到屏幕 **左上角** 可紧急中断任何操作
+- 所有函数返回 `{"success": bool, "message": str}` 统一格式，含完整异常捕获
+
+**调用示例**：
+
+```python
+# 截图查看屏幕内容
+auto_screenshot()
+
+# 移动鼠标到 (500, 300) 然后点击
+auto_mouse_move(x=500, y=300)
+auto_mouse_click(button='left')
+
+# 输入文本
+auto_text_type("Hello World!")
+
+# 复制粘贴快捷键
+auto_hotkey(keys=['ctrl', 'c'])
+auto_hotkey(keys=['ctrl', 'v'])
+
+# 获取当前鼠标位置
+auto_mouse_position()  # => {"position": {"x": 800, "y": 600}}
+```
+
+**配置到 Claude Code**：
+
+```json
+{
+  "mcpServers": {
+    "ui-automation": {
+      "command": "python",
+      "args": ["mcp集合/键鼠自动化操作.py"]
+    }
+  }
+}
+```
+
 ## 🔧 技术架构
 
 - **框架**：[FastMCP](https://github.com/jlowin/fastmcp) — Python MCP 服务器框架
-- **服务器模式**：`FileSystemProvider` — 自动扫描 `mcp集合/` 目录下的 `@tool` 装饰函数
+- **服务器模式**：`FileSystemProvider` — 自动扫描 `mcp集合/` 目录下的 `@tool` 装饰函数；键鼠自动化为独立 `FastMCP("mcp-ui-automation")` 服务器
 - **搜索引擎**：[Tavily](https://tavily.com) — 专为 LLM 优化的搜索 API
 - **系统监控**：[psutil](https://github.com/giampaolo/psutil) — 跨平台系统信息库
+- **GUI 自动化**：[PyAutoGUI](https://github.com/asweigart/pyautogui) — 跨平台键鼠模拟库
 
 ## ⚠️ 安全注意事项
 
-1. **API Key 保护**：`.env` 文件中的 `TAVILY_API_KEY` 不应提交到 Git。请确保已加入 `.gitignore`。
+1. **API Key 保护**：确保`.env` 文件中的 `TAVILY_API_KEY` 不泄露。
 2. **代码执行风险**：`run_python_code` 等工具有任意代码执行能力，请仅在受信任的环境中使用。
 3. **文件操作边界**：文件管理工具可读写任意路径，建议限制 MCP 服务器的运行权限。
 

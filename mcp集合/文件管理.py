@@ -1,8 +1,9 @@
-from fastmcp.tools import tool
+from fastmcp import FastMCP
 
+mcp = FastMCP("mcp-file-manager")
 
 # 文件增删查改工具函数
-@tool
+@mcp.tool
 def get_file_info(path: str) -> dict:
     """获取文件或目录的详细信息，包括大小、创建时间、修改时间等"""
     import os
@@ -23,7 +24,7 @@ def get_file_info(path: str) -> dict:
         return {"success": False, "message": str(e)}
 
 
-@tool
+@mcp.tool
 def create_file(path: str, content: str = "") -> dict:
     """在目录下创建一个带有内容的文件，返回创建结果成功与否"""
     try:
@@ -34,7 +35,7 @@ def create_file(path: str, content: str = "") -> dict:
         return {"success": False, "message": str(e)}
 
 
-@tool
+@mcp.tool
 def read_file(path: str) -> dict:
     """读取文件内容并返回"""
     try:
@@ -45,7 +46,7 @@ def read_file(path: str) -> dict:
         return {"success": False, "message": str(e)}
 
 
-@tool
+@mcp.tool
 def delete_file(path: str) -> dict:
     """删除路径上的文件或目录，支持递归删除目录及其内容"""
     import os
@@ -63,7 +64,7 @@ def delete_file(path: str) -> dict:
         return {"success": False, "message": str(e)}
 
 
-@tool
+@mcp.tool
 def list_dir(path: str = '.') -> dict:
     """列出目录内容。返回名称列表."""
     import os
@@ -73,4 +74,5 @@ def list_dir(path: str = '.') -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
 
-    
+if __name__ == "__main__":
+    mcp.run()

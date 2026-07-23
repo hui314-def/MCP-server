@@ -1,11 +1,14 @@
-from fastmcp.tools import tool
+from fastmcp import FastMCP
 from tavily import TavilyClient
 import os
 from typing import Union, List, Optional, Dict, Any
 
 # ---------- 搜索引擎 ----------
 # 需要在环境变量中设置 TAVILY_API_KEY 才能使用 Tavily 搜索和提取功能
-@tool
+
+mcp = FastMCP("mcp-tavily")
+
+@mcp.tool
 def tavily_search(
     query: str,
     search_depth: str = "basic",
@@ -42,7 +45,7 @@ def tavily_search(
         return {"success": False, "message": str(e)}
 
 # ---------- 网页内容提取工具 ----------
-@tool
+@mcp.tool
 def tavily_extract(
     urls: Union[str, List[str]],
     query: Optional[str] = None,
@@ -96,7 +99,7 @@ def tavily_extract(
         return {"success": False, "message": str(e)}
 
 # ---------- 网站爬取工具 ----------
-@tool
+@mcp.tool
 def tavily_crawl(
     url: str,
     instructions: Optional[str] = None,
@@ -176,3 +179,6 @@ def tavily_crawl(
         return {"success": True, "result": response}
     except Exception as e:
         return {"success": False, "message": str(e)}
+
+if __name__ == "__main__":
+    mcp.run()

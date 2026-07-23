@@ -1,6 +1,9 @@
-from fastmcp.tools import tool
+from fastmcp import FastMCP
 
-@tool
+
+mcp = FastMCP("mcp-python-executor")
+
+@mcp.tool
 def run_python_code(code: str) -> dict:
     """运行Python代码并返回结果"""
     try:
@@ -11,7 +14,7 @@ def run_python_code(code: str) -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
     
-@tool
+@mcp.tool
 def run_python_file(file_path: str) -> dict:
     """运行指定路径的Python文件并返回结果"""
     try:
@@ -21,7 +24,7 @@ def run_python_file(file_path: str) -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
     
-@tool
+@mcp.tool
 def run_python_with_input(code: str, input_data: dict) -> dict:
     """运行Python代码并传入输入数据，返回结果"""
     try:
@@ -32,7 +35,7 @@ def run_python_with_input(code: str, input_data: dict) -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
     
-@tool
+@mcp.tool
 def setup_python_environment(packages: list) -> dict:
     """设置Python环境，安装指定的包"""
     import subprocess
@@ -43,7 +46,7 @@ def setup_python_environment(packages: list) -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
 
-@tool
+@mcp.tool
 def list_installed_packages() -> dict:
     """列出已安装的Python包"""
     import pkg_resources
@@ -53,7 +56,7 @@ def list_installed_packages() -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
     
-@tool
+@mcp.tool
 def get_python_version() -> dict:
     """获取当前Python版本"""
     import sys
@@ -63,7 +66,7 @@ def get_python_version() -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
     
-@tool
+@mcp.tool
 def get_conda_environments() -> dict:
     """获取当前系统中所有的conda环境"""
     import subprocess
@@ -84,7 +87,7 @@ def get_conda_environments() -> dict:
     except Exception as e:
         return {"success": False, "message": str(e)}
 
-@tool
+@mcp.tool
 def switch_conda_environment(env_name: str) -> dict:
     """切换到指定的conda环境"""
     import os
@@ -119,3 +122,6 @@ def switch_conda_environment(env_name: str) -> dict:
         }
     except Exception as e:
         return {"success": False, "message": str(e)}
+
+if __name__ == "__main__":
+    mcp.run()
