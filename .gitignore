@@ -1,0 +1,9 @@
+# test file
+mcp测试的.py
+
+# env
+mcp集合/.env
+
+# Ignore the following files and directories
+.vscode/
+__pycache__/
