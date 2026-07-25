@@ -32,7 +32,7 @@ pip install -r requirements.txt
 
 ### 2. 配置 API Key
 
-编辑 `mcp集合/.env`，填入你的 Tavily API Key：
+编辑 `mcp集合/.env`，填入你的 Tavily API Key：（可参考.env.example的配置）
 
 ```ini
 TAVILY_API_KEY=your-api-key-here
@@ -186,23 +186,9 @@ auto_hotkey(keys=['ctrl', 'v'])
 auto_mouse_position()  # => {"position": {"x": 800, "y": 600}}
 ```
 
-**配置到 Claude Code**：
-
-```json
-{
-  "mcpServers": {
-    "ui-automation": {
-      "command": "python",
-      "args": ["mcp集合/键鼠自动化操作.py"]
-    }
-  }
-}
-```
-
 ## 🔧 技术架构
 
 - **框架**：[FastMCP](https://github.com/jlowin/fastmcp) — Python MCP 服务器框架
-- **服务器模式**：`FileSystemProvider` — 自动扫描 `mcp集合/` 目录下的 `@tool` 装饰函数；键鼠自动化为独立 `FastMCP("mcp-ui-automation")` 服务器
 - **搜索引擎**：[Tavily](https://tavily.com) — 专为 LLM 优化的搜索 API
 - **系统监控**：[psutil](https://github.com/giampaolo/psutil) — 跨平台系统信息库
 - **GUI 自动化**：[PyAutoGUI](https://github.com/asweigart/pyautogui) — 跨平台键鼠模拟库
