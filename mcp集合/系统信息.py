@@ -2,6 +2,15 @@ from fastmcp import FastMCP
 
 mcp = FastMCP("mcp-system-info")
 
+def _get_times() -> dict:
+    import datetime
+    
+    now = datetime.datetime.now()
+    return {
+        "local_time": now.strftime("%Y年%m月%d日%H时%M分%S秒")
+    }
+
+
 def _get_cpu_info() -> dict:
     """获取 CPU 详细信息"""
     import platform
@@ -264,16 +273,15 @@ def _get_user_info() -> dict:
 def get_system_info(info: list = None) -> dict:
     """获取系统信息，包括操作系统版本、CPU型号、核心数、利用率和温度、
     内存大小和容量、GPU型号、利用率、显存容量和温度、不同磁盘容量和利用率、
-    网络连接情况、ip地址、用户名等等。支持传参查询指定信息，不写参数默认全部返回
-
+    网络连接情况、ip地址、用户名、系统时间等等。支持传参查询指定信息，不写参数默认全部返回
     Args:
         info: 可选，指定要查询的信息类别列表。可选值：
-              ["os", "cpu", "memory", "disks", "gpu", "network", "user"]
+              ["os", "cpu", "memory", "disks", "gpu", "network", "user", "time"]
               不传或传 None 则返回全部信息。也兼容传入单个字符串如 "cpu"
     """
     import platform
 
-    # 所有可查询的类别及其工厂函数（os 信息较轻量，直接内联）
+    # 所有可查询的类别及其工厂函数
     CATEGORIES = {
         "os": lambda: {
             "system": platform.system(),
@@ -287,6 +295,7 @@ def get_system_info(info: list = None) -> dict:
         "gpu": _get_gpu_info,
         "network": _get_network_info,
         "user": _get_user_info,
+        "time": _get_times,
     }
 
     try:

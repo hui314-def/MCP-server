@@ -97,21 +97,38 @@ def auto_mouse_click(
     y: int = None,
     button: str = 'left',
     clicks: int = 1,
-    interval: float = 0.1
+    interval: float = 0.1,
+    hold_duration: float = 0.0
 ) -> dict:
-    '''模拟鼠标点击操作，屏幕左上角为坐标原点，竖直向下为y轴正方向，水平向右为x轴正方向（调用该工具前建议先调用auto_screenshot获取屏幕内容
+    '''模拟鼠标点击操作，支持长按，屏幕左上角为坐标原点，竖直向下为y轴正方向，水平向右为x轴正方向（调用该工具前建议先调用auto_screenshot获取屏幕内容）
     args:
         x: int, 可选，点击的屏幕 x 坐标，不传则点击当前位置
         y: int, 可选，点击的屏幕 y 坐标，不传则点击当前位置
         button: str, 点击按钮，'left' / 'right' / 'middle'，默认 'left'
         clicks: int, 点击次数，默认 1
         interval: float, 多次点击时每次之间的间隔，单位秒，默认 0.1 秒
+        hold_duration: float, 可选，按住时长（秒），默认 0.0，长按时仅支持单次点击
     return:
         dict, 包含 success 状态和 message 信息
     '''
     if button not in ('left', 'right', 'middle'):
         return {"success": False, "message": "button must be 'left', 'right' or 'middle'"}
+    if hold_duration < 0:
+        return {"success": False, "message": "hold_duration must be non-negative"}
+    if hold_duration > 0 and clicks != 1:
+        return {"success": False, "message": "hold_duration only supported when clicks is 1"}
     try:
+        if hold_duration > 0:
+            if x is not None and y is not None:
+                pa.mouseDown(x=x, y=y, button=button)
+                time.sleep(hold_duration)
+                pa.mouseUp(x=x, y=y, button=button)
+                return {"success": True, "message": f"Mouse pressed and held at ({x}, {y}) with {button} button for {hold_duration} second(s)"}
+            else:
+                pa.mouseDown(button=button)
+                time.sleep(hold_duration)
+                pa.mouseUp(button=button)
+                return {"success": True, "message": f"Mouse pressed and held at current position with {button} button for {hold_duration} second(s)"}
         if x is not None and y is not None:
             pa.click(x=x, y=y, button=button, clicks=clicks, interval=interval)
             return {"success": True, "message": f"Mouse clicked at ({x}, {y}) with {button} button {clicks} time(s)"}

@@ -158,7 +158,6 @@ get_system_info(info="gpu")
 | `auto_mouse_position` | 获取鼠标位置 | 返回当前鼠标的 (x, y) 坐标 |
 | `auto_screenshot` | 屏幕截图 | 全屏或区域截图，保存为 PNG |
 | `auto_get_screen_size` | 获取屏幕分辨率 | 返回屏幕宽高（像素） |
-| `auto_wait` | 延时等待 | 在操作之间插入等待时间 |
 
 **安全特性**：
 
@@ -185,6 +184,8 @@ auto_hotkey(keys=['ctrl', 'v'])
 # 获取当前鼠标位置
 auto_mouse_position()  # => {"position": {"x": 800, "y": 600}}
 ```
+
+### 后面的工具省略介绍……
 
 ## 🔧 技术架构
 

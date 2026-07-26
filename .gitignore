@@ -7,3 +7,7 @@ mcp集合/.env
 # Ignore the following files and directories
 .vscode/
 __pycache__/
+
+# Ignore my personal files
+mcp集合/我的个人信息/
+关于我的信息.py
