@@ -11,3 +11,4 @@ __pycache__/
 # Ignore my personal files
 mcp集合/我的个人信息/
 关于我的信息.py
+comfyui_outputs/
